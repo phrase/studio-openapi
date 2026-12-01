@@ -11289,7 +11289,7 @@
           "Projects"
         ],
         "summary": "Update a pronunciation pair of a project",
-        "description": "Change fields of a pair in the pronunciation set applied to this project for one language. Send only what changes. Needs write access to the dubbing step of that language; you do not need to own the set. The change applies to every project that uses the set. Returns the pronunciation sets of the project.",
+        "description": "Change fields of a pair in the pronunciation set applied to this project for one language. Send only what changes. Needs write access to the dubbing step of that language; you do not need to own the set yourself, but the set must belong to the owner of the project. The change applies to every project that uses the set. Returns the pronunciation sets of the project.",
         "operationId": "updateProjectPronunciationPair",
         "security": [
           {
@@ -11433,7 +11433,7 @@
             }
           },
           "403": {
-            "description": "Forbidden: the project is not shared with you, or your share does not include the dubbing of this language.",
+            "description": "Forbidden: the project is not shared with you, your share does not include the dubbing of this language, or the set applied to the project does not belong to the owner of the project.",
             "content": {
               "application/json": {
                 "schema": {
@@ -11499,7 +11499,7 @@
           "Projects"
         ],
         "summary": "Delete a pronunciation pair of a project",
-        "description": "Remove a pair from the pronunciation set applied to this project for one language. Needs write access to the dubbing step of that language; you do not need to own the set. The pair is removed for every project that uses the set. Returns the pronunciation sets of the project.",
+        "description": "Remove a pair from the pronunciation set applied to this project for one language. Needs write access to the dubbing step of that language; you do not need to own the set yourself, but the set must belong to the owner of the project. The pair is removed for every project that uses the set. Returns the pronunciation sets of the project.",
         "operationId": "deleteProjectPronunciationPair",
         "security": [
           {
@@ -11625,7 +11625,7 @@
             }
           },
           "403": {
-            "description": "Forbidden: the project is not shared with you, or your share does not include the dubbing of this language.",
+            "description": "Forbidden: the project is not shared with you, your share does not include the dubbing of this language, or the set applied to the project does not belong to the owner of the project.",
             "content": {
               "application/json": {
                 "schema": {
