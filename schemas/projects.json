@@ -11283,6 +11283,410 @@
         }
       }
     },
+    "/v1/projects/{id}/pronunciations/pairs/{pairId}": {
+      "patch": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Update a pronunciation pair of a project",
+        "description": "Change fields of a pair in the pronunciation set applied to this project for one language. Send only what changes. Needs write access to the dubbing step of that language; you do not need to own the set. The change applies to every project that uses the set. Returns the pronunciation sets of the project.",
+        "operationId": "updateProjectPronunciationPair",
+        "security": [
+          {
+            "apiKeyAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Project ID.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "pairId",
+            "in": "path",
+            "required": true,
+            "description": "Pair ID, from the `items` of the pronunciation set (`GET /v1/pronunciations/{id}`, with the set ID from the pronunciations of the project).",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "required": true,
+            "description": "Language of the pronunciation set the pair belongs to, as applied to the project.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePronunciationPairRequest"
+              },
+              "examples": {
+                "target": {
+                  "summary": "Change how it is spoken",
+                  "value": {
+                    "target": "sequel"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Pair updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "The list is in `data`.",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "description": "Pronunciation sets of the project.",
+                      "items": {
+                        "$ref": "#/components/schemas/ProjectPronunciation"
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "example": {
+                    "summary": "Example",
+                    "value": {
+                      "data": [
+                        {
+                          "id": "6f1d2c3e-8b4a-4c5d-9e7f-123456789abc",
+                          "name": "Project pronunciations",
+                          "languageCode": "es-es",
+                          "items": [
+                            {
+                              "source": "SQL",
+                              "target": "sequel"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request: a field is missing, empty or has the wrong type.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "e400": {
+                    "summary": "Bad request: a field is missing, empty or has the wrong type.",
+                    "value": {
+                      "statusCode": 400,
+                      "message": "name must be a string",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized (invalid API key).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "e401": {
+                    "summary": "Unauthorized (invalid API key).",
+                    "value": {
+                      "statusCode": 401,
+                      "message": "Authorization failed",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: the project is not shared with you, or your share does not include the dubbing of this language.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "e403": {
+                    "summary": "Forbidden: you may not change this item.",
+                    "value": {
+                      "statusCode": 403,
+                      "message": "You are not authorized to modify this item",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to you: the project, the pair, or a pronunciation set applied to the project for this language.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "e404": {
+                    "summary": "Not found, or not visible to you.",
+                    "value": {
+                      "statusCode": 404,
+                      "message": "Not found",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "e500": {
+                    "summary": "Internal server error.",
+                    "value": {
+                      "statusCode": 500,
+                      "message": "Internal server error",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Delete a pronunciation pair of a project",
+        "description": "Remove a pair from the pronunciation set applied to this project for one language. Needs write access to the dubbing step of that language; you do not need to own the set. The pair is removed for every project that uses the set. Returns the pronunciation sets of the project.",
+        "operationId": "deleteProjectPronunciationPair",
+        "security": [
+          {
+            "apiKeyAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Project ID.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "pairId",
+            "in": "path",
+            "required": true,
+            "description": "Pair ID, from the `items` of the pronunciation set (`GET /v1/pronunciations/{id}`, with the set ID from the pronunciations of the project).",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "required": true,
+            "description": "Language of the pronunciation set the pair belongs to, as applied to the project.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pair deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "The list is in `data`.",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "description": "Pronunciation sets of the project.",
+                      "items": {
+                        "$ref": "#/components/schemas/ProjectPronunciation"
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "example": {
+                    "summary": "Example",
+                    "value": {
+                      "data": [
+                        {
+                          "id": "6f1d2c3e-8b4a-4c5d-9e7f-123456789abc",
+                          "name": "Project pronunciations",
+                          "languageCode": "es-es",
+                          "items": [
+                            {
+                              "source": "SQL",
+                              "target": "sequel"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request: a field is missing, empty or has the wrong type.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "e400": {
+                    "summary": "Bad request: a field is missing, empty or has the wrong type.",
+                    "value": {
+                      "statusCode": 400,
+                      "message": "name must be a string",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized (invalid API key).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "e401": {
+                    "summary": "Unauthorized (invalid API key).",
+                    "value": {
+                      "statusCode": 401,
+                      "message": "Authorization failed",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: the project is not shared with you, or your share does not include the dubbing of this language.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "e403": {
+                    "summary": "Forbidden: you may not change this item.",
+                    "value": {
+                      "statusCode": 403,
+                      "message": "You are not authorized to modify this item",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to you: the project, the pair, or a pronunciation set applied to the project for this language.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "e404": {
+                    "summary": "Not found, or not visible to you.",
+                    "value": {
+                      "statusCode": 404,
+                      "message": "Not found",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "e500": {
+                    "summary": "Internal server error.",
+                    "value": {
+                      "statusCode": 500,
+                      "message": "Internal server error",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/projects/{projectId}/recordings/{recordingId}/exports": {
       "post": {
         "tags": [

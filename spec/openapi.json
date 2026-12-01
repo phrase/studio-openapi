@@ -185,6 +185,9 @@
     "/v1/projects/{id}/pronunciations/pairs": {
       "$ref": "./paths/project-pronunciation-pairs.json"
     },
+    "/v1/projects/{id}/pronunciations/pairs/{pairId}": {
+      "$ref": "./paths/project-pronunciation-pair.json"
+    },
     "/v1/projects/{projectId}/recordings/{recordingId}/exports": {
       "$ref": "./paths/recording-exports.json"
     },
