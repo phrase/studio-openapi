@@ -234,7 +234,7 @@
                     "speakerName": "Alice",
                     "language": "es-es",
                     "voiceId": "6f1d2c3e-8b4a-4c5d-9e7f-123456789abc",
-                    "provider": "eleven_v3"
+                    "provider": "eleven_v4"
                   }
                 ]
               }

@@ -28,8 +28,8 @@
                 "value": {
                   "data": [
                     {
-                      "id": "eleven_v3",
-                      "label": "Eleven v3",
+                      "id": "eleven_v4",
+                      "label": "ElevenLabs v4",
                       "provider": "elevenlabs",
                       "pronunciationMode": "inline",
                       "supportsEmotionTags": true

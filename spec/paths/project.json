@@ -463,7 +463,7 @@
             "switch_tts_provider": {
               "summary": "Change the TTS provider used for dubbing",
               "value": {
-                "ttsProvider": "eleven_v3"
+                "ttsProvider": "eleven_v4"
               }
             },
             "change_translation_model": {

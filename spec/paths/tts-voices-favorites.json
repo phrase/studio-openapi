@@ -152,7 +152,7 @@
               "summary": "Add a voice",
               "value": {
                 "voiceId": "10NkTYmUabc",
-                "engine": "eleven_v3"
+                "engine": "eleven_v4"
               }
             }
           }
