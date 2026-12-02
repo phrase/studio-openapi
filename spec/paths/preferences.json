@@ -29,7 +29,7 @@
                   "translationModelName": "gpt-5-mini",
                   "mtProfileId": "",
                   "translationMemoryId": "",
-                  "ttsProvider": "eleven_v3"
+                  "ttsProvider": "eleven_v4"
                 }
               }
             }
@@ -149,7 +149,7 @@
                   "translationModelName": "plai",
                   "mtProfileId": "cA2aNh2txyVmZ",
                   "translationMemoryId": "tm-uid-123",
-                  "ttsProvider": "eleven_v3"
+                  "ttsProvider": "eleven_v4"
                 }
               }
             }

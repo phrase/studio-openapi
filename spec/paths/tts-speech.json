@@ -27,7 +27,7 @@
               "value": {
                 "text": "Phrase is hosted with SQL.",
                 "voiceId": "49b2c280-1604-4fa9-8f79-30c08f87edd5",
-                "engine": "eleven_v3",
+                "engine": "eleven_v4",
                 "pronunciations": [
                   {
                     "source": "Phrase",
