@@ -19,7 +19,7 @@
         "name": "engine",
         "in": "query",
         "required": false,
-        "description": "Engine id from `GET /v1/tts/engines`. Defaults to `eleven_v3`. An engine that is not available to your organization is refused with `400`.",
+        "description": "Engine id from `GET /v1/tts/engines`. Defaults to `eleven_v4`. An engine that is not available to your organization is refused with `400`.",
         "schema": {
           "type": "string",
           "enum": [

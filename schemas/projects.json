@@ -16518,7 +16518,7 @@
             "name": "engine",
             "in": "query",
             "required": false,
-            "description": "Engine id from `GET /v1/tts/engines`. Defaults to `eleven_v3`. An engine that is not available to your organization is refused with `400`.",
+            "description": "Engine id from `GET /v1/tts/engines`. Defaults to `eleven_v4`. An engine that is not available to your organization is refused with `400`.",
             "schema": {
               "type": "string",
               "enum": [
@@ -16726,7 +16726,7 @@
             "name": "engine",
             "in": "query",
             "required": false,
-            "description": "Engine id from `GET /v1/tts/engines`. Defaults to `eleven_v3`. An engine that is not available to your organization is refused with `400`.",
+            "description": "Engine id from `GET /v1/tts/engines`. Defaults to `eleven_v4`. An engine that is not available to your organization is refused with `400`.",
             "schema": {
               "type": "string",
               "enum": [
@@ -16857,7 +16857,7 @@
             "name": "engine",
             "in": "query",
             "required": false,
-            "description": "Engine id from `GET /v1/tts/engines`. Defaults to `eleven_v3`. An engine that is not available to your organization is refused with `400`.",
+            "description": "Engine id from `GET /v1/tts/engines`. Defaults to `eleven_v4`. An engine that is not available to your organization is refused with `400`.",
             "schema": {
               "type": "string",
               "enum": [
@@ -17192,7 +17192,7 @@
             "name": "engine",
             "in": "query",
             "required": false,
-            "description": "Engine id from `GET /v1/tts/engines`. Defaults to `eleven_v3`. An engine that is not available to your organization is refused with `400`.",
+            "description": "Engine id from `GET /v1/tts/engines`. Defaults to `eleven_v4`. An engine that is not available to your organization is refused with `400`.",
             "schema": {
               "type": "string",
               "enum": [
@@ -17335,7 +17335,7 @@
             "name": "engine",
             "in": "query",
             "required": false,
-            "description": "Engine id from `GET /v1/tts/engines`. Defaults to `eleven_v3`. An engine that is not available to your organization is refused with `400`.",
+            "description": "Engine id from `GET /v1/tts/engines`. Defaults to `eleven_v4`. An engine that is not available to your organization is refused with `400`.",
             "schema": {
               "type": "string",
               "enum": [
@@ -17592,7 +17592,7 @@
             "name": "engine",
             "in": "query",
             "required": false,
-            "description": "Engine id from `GET /v1/tts/engines`. Defaults to `eleven_v3`. An engine that is not available to your organization is refused with `400`.",
+            "description": "Engine id from `GET /v1/tts/engines`. Defaults to `eleven_v4`. An engine that is not available to your organization is refused with `400`.",
             "schema": {
               "type": "string",
               "enum": [
@@ -23537,7 +23537,7 @@
                     "voiseed",
                     "gemini_2_5_flash_tts"
                   ],
-                  "description": "Text-to-speech provider the voice is for. Defaults to the default provider of Studio. Some engines are switched on or off per organization: `GET /v1/tts/engines` lists the ones you can use, and an engine that is not available to your organization is refused with `400`."
+                  "description": "Text-to-speech provider the voice is for. Defaults to the dubbing engine of the project. Some engines are switched on or off per organization: `GET /v1/tts/engines` lists the ones you can use, and an engine that is not available to your organization is refused with `400`."
                 }
               },
               "required": [
@@ -24810,7 +24810,7 @@
           },
           "engine": {
             "type": "string",
-            "description": "Engine id from `GET /v1/tts/engines`. Defaults to `eleven_v3`. An engine that is not available to your organization is refused with `400`.",
+            "description": "Engine id from `GET /v1/tts/engines`. Defaults to `eleven_v4`. An engine that is not available to your organization is refused with `400`.",
             "enum": [
               "eleven_v2",
               "eleven_v3",
@@ -24893,7 +24893,7 @@
           },
           "engine": {
             "type": "string",
-            "description": "Engine id from `GET /v1/tts/engines`. Defaults to `eleven_v3`. An engine that is not available to your organization is refused with `400`.",
+            "description": "Engine id from `GET /v1/tts/engines`. Defaults to `eleven_v4`. An engine that is not available to your organization is refused with `400`.",
             "enum": [
               "eleven_v2",
               "eleven_v3",
