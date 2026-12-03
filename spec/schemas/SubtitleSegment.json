@@ -79,7 +79,7 @@
       "items": {
         "$ref": "./SegmentComment.json"
       },
-      "description": "Reviewer comments of the segment (at most 200). **Omit the field to keep the comments stored in Studio** for this segment. Send an array to replace them: a comment that is not in the array is deleted, and an empty array deletes all of them. To add a comment, send the current ones plus the new one; to resolve one, send it with `resolved: true`. Comments belong to subtitle tracks (source and translation), not to dubbing tracks."
+      "description": "Reviewer comments of the segment (at most 200). **Omit the field to keep the comments stored in Studio** for this segment. Send an array to replace them: a comment that is not in the array is deleted, and an empty array deletes all of them. To add a comment, send the current ones plus the new one; to resolve one, send it with `resolved: true`. Every track (source, translation and dubbing) keeps its own comments: they are not copied from the transcription to a translation, or from a translation to its dubbing. Syncing a dubbing track from its translation keeps the comments of the dubbing segments it matches; translating or dubbing a language again starts that track without comments."
     }
   }
 }
