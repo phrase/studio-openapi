@@ -193,7 +193,7 @@
         }
       },
       "403": {
-        "description": "Forbidden: the project is not shared with you, or your share of the project does not include this step or language. Also returned when `segmentsToRedub` is sent and your organization has no credits left (`No remaining minutes available`).",
+        "description": "Forbidden: the project is not shared with you, or your share of the project does not include this step or language. Also returned when `segmentsToRedub` is sent and your organization has no credits left (`No remaining minutes available`). Also returned when your Studio role is Reviewer and `segmentsToRedub` is sent for a dubbing track: reviewers can save the text but cannot re-dub it (`Your role does not allow this action`).",
         "content": {
           "application/json": {
             "schema": {
@@ -206,6 +206,15 @@
                   "statusCode": 403,
                   "message": "Access denied",
                   "timestamp": "2025-01-01T00:00:00.000Z"
+                }
+              },
+              "eReviewer": {
+                "summary": "Forbidden: a reviewer cannot re-dub segments.",
+                "value": {
+                  "success": false,
+                  "statusCode": 403,
+                  "message": "Your role does not allow this action",
+                  "timestamp": "2026-01-01T00:00:00.000Z"
                 }
               }
             }

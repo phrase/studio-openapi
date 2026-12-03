@@ -97,7 +97,7 @@
         }
       },
       "403": {
-        "description": "Forbidden: copying a project needs access to all of it; the project is not shared with you, or your share is limited to some steps or languages.",
+        "description": "Forbidden: copying a project needs access to all of it; the project is not shared with you, or your share is limited to some steps or languages. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
         "content": {
           "application/json": {
             "schema": {
@@ -109,6 +109,15 @@
                 "value": {
                   "statusCode": 403,
                   "message": "You are not authorized to modify this item",
+                  "timestamp": "2026-01-01T00:00:00.000Z"
+                }
+              },
+              "eReviewer": {
+                "summary": "Forbidden: your Studio role is Reviewer.",
+                "value": {
+                  "success": false,
+                  "statusCode": 403,
+                  "message": "Your role does not allow this action",
                   "timestamp": "2026-01-01T00:00:00.000Z"
                 }
               }
