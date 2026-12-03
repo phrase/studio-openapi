@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Studio API",
-    "description": "Studio turns audio and video into transcriptions, translations, subtitles and dubbing. Use this API to create projects, order translation and dubbing, follow the progress, and download the results.\n\n## Authentication\nSend your Phrase Platform API token with every request, as `X-API-Key: <token>` or as `Authorization: Bearer <token>`. A missing, invalid or expired token is answered with `401`. `403` means the token is valid but the action is not allowed: the item is someone else's, a share does not include the step or language, or your organization is blocked.\n\n## Typical flow\n1. Create a project with `POST /v1/projects`: upload files, or give direct links to media files. It answers with the project `id`. To add a recording to a project that exists, call `POST /v1/projects/{projectId}/recordings/upload-url`, upload the file to the url it returns, then call `POST /v1/projects/{projectId}/recordings`.\n2. Poll `GET /v1/projects/{projectId}/recordings/{recordingId}/status` until the transcription is `done`. Every long step answers `202` and runs in the background: you poll the status, you do not wait on the call.\n3. Optional: `POST /v1/projects/{projectId}/recordings/{recordingId}/estimates` tells what a translation costs before you start it.\n4. Order translation with `POST …/translate`, and wait until the status shows the language as `done`.\n5. Order dubbing with `POST …/dubbing`. A language must be translated before it can be dubbed, otherwise the call answers `400`.\n6. Read and download: `GET …/subtitles` for the text, the result endpoints for summary and insights, `POST …/exports` for a file, then `GET …/exports/{exportId}` until it is `done`.\n\n## Credits\nCredits are minutes. Transcription and every new translation language use `ceil(duration / 60)` minutes of the recording. Dubbing, retranscription and retranslation use none. The estimate endpoint tells the price in advance. When an organization has no credits left, starting work is refused with `403` (`No remaining minutes available`): creating a project, adding a recording, transcribe, translate, dubbing, sync-dubbing and speech. Reading results, estimates and editing the text of subtitles still work. The same goes for a re-dub (`PUT .../subtitles` with `segmentsToRedub`), re-syncing a dubbing and generating speech with `POST /v1/tts/speech`: they make new speech, so a blocked organization is refused for them too.\n\n## Errors\nErrors are JSON: `{ \"statusCode\": 400, \"message\": \"...\", \"timestamp\": \"...\" }`. The `message` says what to change.\n- `400` the request is invalid.\n- `401` the token is missing, invalid or expired.\n- `403` the token is valid but the action is not allowed: your share of a project does not include the step or language, the project does not exist or is not shared with you (project routes do not tell the two apart), or your organization has no credits left for an action that needs them.\n- `404` the item does not exist, or you may not manage it: a recording that is not in the project, or a glossary, template, insight, pronunciation set, subtitle profile, font or voice of your organization that does not exist. Settings of another organization answer `404` too.\n- `409` the request conflicts with what exists: a name that is taken, a recording that was added already, a speaker that is still in use, or a template that a trigger still uses. The message says which.\n- `429` too many requests; wait and try again.\n- `5xx` a failure on our side or at a provider; try again later.\n\n## Where the ids come from\nIds that Studio accepts but does not list belong to other Phrase products. `tmsProjectTemplateUid`, `termBases`, `mtProfileId` and `translationMemoryId` are Phrase TMS uids: get them from the Phrase TMS API (project templates, term bases, translation memories, machine translation profiles). `styleGuides` ids come from the Style Guides API. Both are described at https://developers.phrase.com/en/api/overview. Every other id (projects, recordings, glossaries, insights, pronunciations, templates, subtitle profiles, voices) comes from the list endpoints of this API.",
+    "description": "Studio turns audio and video into transcriptions, translations, subtitles and dubbing. Use this API to create projects, order translation and dubbing, follow the progress, and download the results.\n\n## Authentication\nSend your Phrase Platform API token with every request, as `X-API-Key: <token>` or as `Authorization: Bearer <token>`. A missing, invalid or expired token is answered with `401`. `403` means the token is valid but the action is not allowed: the item is someone else's, a share does not include the step or language, or your organization is blocked.\n\n## Typical flow\n1. Create a project with `POST /v1/projects`: upload files, or give direct links to media files. It answers with the project `id`. To add a recording to a project that exists, call `POST /v1/projects/{projectId}/recordings/upload-url`, upload the file to the url it returns, then call `POST /v1/projects/{projectId}/recordings`.\n2. Poll `GET /v1/projects/{projectId}/recordings/{recordingId}/status` until the transcription is `done`. Every long step answers `202` and runs in the background: you poll the status, you do not wait on the call.\n3. Optional: `POST /v1/projects/{projectId}/recordings/{recordingId}/estimates` tells what a translation costs before you start it.\n4. Order translation with `POST …/translate`, and wait until the status shows the language as `done`.\n5. Order dubbing with `POST …/dubbing`. A language must be translated before it can be dubbed, otherwise the call answers `400`.\n6. Read and download: `GET …/subtitles` for the text, the result endpoints for summary and insights, `POST …/exports` for a file, then `GET …/exports/{exportId}` until it is `done`.\n\n## Credits\nCredits are minutes. Transcription and every new translation language use `ceil(duration / 60)` minutes of the recording. Dubbing, retranscription and retranslation use none. The estimate endpoint tells the price in advance. When an organization has no credits left, starting work is refused with `403` (`No remaining minutes available`): creating a project, adding a recording, transcribe, translate, dubbing, sync-dubbing and speech. Reading results, estimates and editing the text of subtitles still work. The same goes for a re-dub (`PUT .../subtitles` with `segmentsToRedub`), re-syncing a dubbing and generating speech with `POST /v1/tts/speech`: they make new speech, so a blocked organization is refused for them too.\n\n## Errors\nErrors are JSON: `{ \"statusCode\": 400, \"message\": \"...\", \"timestamp\": \"...\" }`. The `message` says what to change.\n- `400` the request is invalid.\n- `401` the token is missing, invalid or expired.\n- `403` the token is valid but the action is not allowed: your Studio role is Reviewer and the action creates, regenerates, re-dubs, shares, manages speakers or voices, or uses the asset libraries, preferences or the TTS tool, your share of a project does not include the step or language, the project does not exist or is not shared with you (project routes do not tell the two apart), or your organization has no credits left for an action that needs them.\n- `404` the item does not exist, or you may not manage it: a recording that is not in the project, or a glossary, template, insight, pronunciation set, subtitle profile, font or voice of your organization that does not exist. Settings of another organization answer `404` too.\n- `409` the request conflicts with what exists: a name that is taken, a recording that was added already, a speaker that is still in use, or a template that a trigger still uses. The message says which.\n- `429` too many requests; wait and try again.\n- `5xx` a failure on our side or at a provider; try again later.\n\n## Where the ids come from\nIds that Studio accepts but does not list belong to other Phrase products. `tmsProjectTemplateUid`, `termBases`, `mtProfileId` and `translationMemoryId` are Phrase TMS uids: get them from the Phrase TMS API (project templates, term bases, translation memories, machine translation profiles). `styleGuides` ids come from the Style Guides API. Both are described at https://developers.phrase.com/en/api/overview. Every other id (projects, recordings, glossaries, insights, pronunciations, templates, subtitle profiles, voices) comes from the list endpoints of this API.",
     "version": "1.0.0"
   },
   "servers": [
@@ -1234,7 +1234,7 @@
             }
           },
           "403": {
-            "description": "Forbidden. Also returned when your organization has no credits left (`No remaining minutes available`).",
+            "description": "Forbidden. Also returned when your organization has no credits left (`No remaining minutes available`). Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -1247,6 +1247,15 @@
                       "success": false,
                       "statusCode": 403,
                       "message": "You are not authorized to modify this item",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  },
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -1728,6 +1737,27 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "404": {
             "description": "Project not found or you don't have access to it",
             "content": {
@@ -1880,6 +1910,27 @@
                       "statusCode": 401,
                       "message": "Unauthorized",
                       "timestamp": "2025-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
                 }
@@ -2040,6 +2091,27 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -2168,6 +2240,27 @@
                     "value": {
                       "statusCode": 401,
                       "message": "Authorization failed",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -2496,6 +2589,27 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -2622,6 +2736,27 @@
                     "value": {
                       "statusCode": 401,
                       "message": "Authorization failed",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -2758,6 +2893,27 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -2864,6 +3020,27 @@
                     "value": {
                       "statusCode": 401,
                       "message": "Authorization failed",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -3102,6 +3279,27 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -3226,6 +3424,27 @@
                     "value": {
                       "statusCode": 401,
                       "message": "Authorization failed",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -3576,7 +3795,7 @@
             }
           },
           "403": {
-            "description": "Forbidden: the project is not shared with you, or your share of the project does not include this step or language. Also returned when `segmentsToRedub` is sent and your organization has no credits left (`No remaining minutes available`).",
+            "description": "Forbidden: the project is not shared with you, or your share of the project does not include this step or language. Also returned when `segmentsToRedub` is sent and your organization has no credits left (`No remaining minutes available`). Also returned when your Studio role is Reviewer and `segmentsToRedub` is sent for a dubbing track: reviewers can save the text but cannot re-dub it (`Your role does not allow this action`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -3589,6 +3808,15 @@
                       "statusCode": 403,
                       "message": "Access denied",
                       "timestamp": "2025-01-01T00:00:00.000Z"
+                    }
+                  },
+                  "eReviewer": {
+                    "summary": "Forbidden: a reviewer cannot re-dub segments.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
                 }
@@ -4015,7 +4243,7 @@
             }
           },
           "403": {
-            "description": "The project is not shared with you, or your share of the project does not include this step or language. Also returned when your organization has no credits left (`No remaining minutes available`).",
+            "description": "The project is not shared with you, or your share of the project does not include this step or language. Also returned when your organization has no credits left (`No remaining minutes available`). Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -4028,6 +4256,15 @@
                       "statusCode": 403,
                       "message": "Access denied",
                       "timestamp": "2025-01-01T00:00:00.000Z"
+                    }
+                  },
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
                 }
@@ -4211,7 +4448,7 @@
             }
           },
           "403": {
-            "description": "The project is not shared with you, or your share of the project does not include this step or language. Also returned when your organization has no credits left (`No remaining minutes available`).",
+            "description": "The project is not shared with you, or your share of the project does not include this step or language. Also returned when your organization has no credits left (`No remaining minutes available`). Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -4224,6 +4461,15 @@
                       "statusCode": 403,
                       "message": "Access denied",
                       "timestamp": "2025-01-01T00:00:00.000Z"
+                    }
+                  },
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
                 }
@@ -4557,7 +4803,7 @@
             }
           },
           "403": {
-            "description": "Forbidden: the project does not exist or is not shared with you, or your share of the project does not include this step or language.",
+            "description": "Forbidden: the project does not exist or is not shared with you, or your share of the project does not include this step or language. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -4570,6 +4816,15 @@
                       "success": false,
                       "statusCode": 403,
                       "message": "You are not authorized to modify this item",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  },
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -4718,6 +4973,27 @@
                     "value": {
                       "statusCode": 401,
                       "message": "Authorization failed",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -4888,7 +5164,7 @@
             }
           },
           "403": {
-            "description": "Forbidden: you may not change this item.",
+            "description": "Forbidden: you may not change this item. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -4900,6 +5176,15 @@
                     "value": {
                       "statusCode": 403,
                       "message": "You are not authorized to modify this item",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  },
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -5041,7 +5326,7 @@
             }
           },
           "403": {
-            "description": "Forbidden: you may not change this item.",
+            "description": "Forbidden: you may not change this item. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -5053,6 +5338,15 @@
                     "value": {
                       "statusCode": 403,
                       "message": "You are not authorized to modify this item",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  },
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -5199,6 +5493,27 @@
                     "value": {
                       "statusCode": 401,
                       "message": "Authorization failed",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -5400,7 +5715,7 @@
             }
           },
           "403": {
-            "description": "Forbidden: you may not change this item.",
+            "description": "Forbidden: you may not change this item. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -5412,6 +5727,15 @@
                     "value": {
                       "statusCode": 403,
                       "message": "You are not authorized to modify this item",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  },
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -5594,7 +5918,7 @@
             }
           },
           "403": {
-            "description": "Forbidden: you may not change this item.",
+            "description": "Forbidden: you may not change this item. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -5606,6 +5930,15 @@
                     "value": {
                       "statusCode": 403,
                       "message": "You are not authorized to modify this item",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  },
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -5768,7 +6101,7 @@
             }
           },
           "403": {
-            "description": "Forbidden: you may not change this item.",
+            "description": "Forbidden: you may not change this item. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -5780,6 +6113,15 @@
                     "value": {
                       "statusCode": 403,
                       "message": "You are not authorized to modify this item",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  },
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -5918,6 +6260,27 @@
                     "value": {
                       "statusCode": 401,
                       "message": "Authorization failed",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -6079,6 +6442,27 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not found, or not visible to you.",
             "content": {
@@ -6205,6 +6589,27 @@
                     "value": {
                       "statusCode": 401,
                       "message": "Authorization failed",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -6343,6 +6748,27 @@
                     "value": {
                       "statusCode": 401,
                       "message": "Authorization failed",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -6516,6 +6942,27 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not found, or not visible to you.",
             "content": {
@@ -6679,7 +7126,7 @@
             }
           },
           "403": {
-            "description": "Forbidden: you may not change this item.",
+            "description": "Forbidden: you may not change this item. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -6691,6 +7138,15 @@
                     "value": {
                       "statusCode": 403,
                       "message": "You are not authorized to modify this item",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  },
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -6832,7 +7288,7 @@
             }
           },
           "403": {
-            "description": "Forbidden: you may not change this item.",
+            "description": "Forbidden: you may not change this item. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -6844,6 +7300,15 @@
                     "value": {
                       "statusCode": 403,
                       "message": "You are not authorized to modify this item",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  },
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -6990,6 +7455,27 @@
                     "value": {
                       "statusCode": 401,
                       "message": "Authorization failed",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -7183,7 +7669,7 @@
             }
           },
           "403": {
-            "description": "Forbidden: you may not change this item.",
+            "description": "Forbidden: you may not change this item. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -7195,6 +7681,15 @@
                     "value": {
                       "statusCode": 403,
                       "message": "You are not authorized to modify this item",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  },
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -7377,7 +7872,7 @@
             }
           },
           "403": {
-            "description": "Forbidden: you may not change this item.",
+            "description": "Forbidden: you may not change this item. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -7389,6 +7884,15 @@
                     "value": {
                       "statusCode": 403,
                       "message": "You are not authorized to modify this item",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  },
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -7551,7 +8055,7 @@
             }
           },
           "403": {
-            "description": "Forbidden: you may not change this item.",
+            "description": "Forbidden: you may not change this item. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -7563,6 +8067,15 @@
                     "value": {
                       "statusCode": 403,
                       "message": "You are not authorized to modify this item",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  },
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -7712,6 +8225,27 @@
                     "value": {
                       "statusCode": 401,
                       "message": "Authorization failed",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -7885,7 +8419,7 @@
             }
           },
           "403": {
-            "description": "Forbidden: you may not change this item.",
+            "description": "Forbidden: you may not change this item. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -7897,6 +8431,15 @@
                     "value": {
                       "statusCode": 403,
                       "message": "You are not authorized to modify this item",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  },
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -8030,6 +8573,27 @@
                     "value": {
                       "statusCode": 401,
                       "message": "Authorization failed",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -8180,6 +8744,27 @@
                     "value": {
                       "statusCode": 401,
                       "message": "Authorization failed",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -8348,6 +8933,27 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error.",
             "content": {
@@ -8486,6 +9092,27 @@
                     "value": {
                       "statusCode": 401,
                       "message": "Authorization failed",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -8633,6 +9260,27 @@
                     "value": {
                       "statusCode": 401,
                       "message": "Authorization failed",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -8803,6 +9451,27 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not found, or not visible to you.",
             "content": {
@@ -8929,6 +9598,27 @@
                     "value": {
                       "statusCode": 401,
                       "message": "Authorization failed",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -9096,6 +9786,27 @@
                     "value": {
                       "statusCode": 401,
                       "message": "Authorization failed",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -9280,6 +9991,27 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error.",
             "content": {
@@ -9395,6 +10127,27 @@
                     "value": {
                       "statusCode": 401,
                       "message": "Authorization failed",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -9560,6 +10313,27 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not found, or not visible to you.",
             "content": {
@@ -9686,6 +10460,27 @@
                     "value": {
                       "statusCode": 401,
                       "message": "Authorization failed",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -10065,7 +10860,7 @@
             }
           },
           "403": {
-            "description": "Forbidden: the project does not exist or is not shared with you, or your share of the project does not include this step or language.",
+            "description": "Forbidden: the project does not exist or is not shared with you, or your share of the project does not include this step or language. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -10077,6 +10872,15 @@
                     "value": {
                       "statusCode": 403,
                       "message": "You are not authorized to modify this item",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  },
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -10265,7 +11069,7 @@
             }
           },
           "403": {
-            "description": "Forbidden: the project does not exist or is not shared with you, or your share of the project does not include this step or language.",
+            "description": "Forbidden: the project does not exist or is not shared with you, or your share of the project does not include this step or language. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -10277,6 +11081,15 @@
                     "value": {
                       "statusCode": 403,
                       "message": "You are not authorized to modify this item",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  },
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -10466,7 +11279,7 @@
             }
           },
           "403": {
-            "description": "Forbidden: the project does not exist or is not shared with you, or your share of the project does not include this step or language.",
+            "description": "Forbidden: the project does not exist or is not shared with you, or your share of the project does not include this step or language. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -10478,6 +11291,15 @@
                     "value": {
                       "statusCode": 403,
                       "message": "You are not authorized to modify this item",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  },
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -10666,7 +11488,7 @@
             }
           },
           "403": {
-            "description": "Forbidden: the project does not exist or is not shared with you, or your share of the project does not include this step or language.",
+            "description": "Forbidden: the project does not exist or is not shared with you, or your share of the project does not include this step or language. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -10678,6 +11500,15 @@
                     "value": {
                       "statusCode": 403,
                       "message": "You are not authorized to modify this item",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  },
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -10852,6 +11683,27 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not found, or not visible to you.",
             "content": {
@@ -10994,7 +11846,7 @@
             }
           },
           "403": {
-            "description": "Forbidden: copying a project needs access to all of it; the project is not shared with you, or your share is limited to some steps or languages.",
+            "description": "Forbidden: copying a project needs access to all of it; the project is not shared with you, or your share is limited to some steps or languages. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -11006,6 +11858,15 @@
                     "value": {
                       "statusCode": 403,
                       "message": "You are not authorized to modify this item",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  },
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -11221,7 +12082,7 @@
             }
           },
           "403": {
-            "description": "Forbidden: the project is not shared with you, or your share does not include the dubbing of this language.",
+            "description": "Forbidden: the project is not shared with you, or your share does not include the dubbing of this language. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -11233,6 +12094,15 @@
                     "value": {
                       "statusCode": 403,
                       "message": "You are not authorized to modify this item",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  },
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -11433,7 +12303,7 @@
             }
           },
           "403": {
-            "description": "Forbidden: the project is not shared with you, your share does not include the dubbing of this language, or the set applied to the project does not belong to the owner of the project.",
+            "description": "Forbidden: the project is not shared with you, your share does not include the dubbing of this language, or the set applied to the project does not belong to the owner of the project. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -11445,6 +12315,15 @@
                     "value": {
                       "statusCode": 403,
                       "message": "You are not authorized to modify this item",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  },
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -11625,7 +12504,7 @@
             }
           },
           "403": {
-            "description": "Forbidden: the project is not shared with you, your share does not include the dubbing of this language, or the set applied to the project does not belong to the owner of the project.",
+            "description": "Forbidden: the project is not shared with you, your share does not include the dubbing of this language, or the set applied to the project does not belong to the owner of the project. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -11637,6 +12516,15 @@
                     "value": {
                       "statusCode": 403,
                       "message": "You are not authorized to modify this item",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  },
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -13537,7 +14425,7 @@
             }
           },
           "403": {
-            "description": "Forbidden: the project does not exist or is not shared with you, or your share of the project does not include this step or language.",
+            "description": "Forbidden: the project does not exist or is not shared with you, or your share of the project does not include this step or language. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -13549,6 +14437,15 @@
                     "value": {
                       "statusCode": 403,
                       "message": "You are not authorized to modify this item",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  },
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -13715,7 +14612,7 @@
             }
           },
           "403": {
-            "description": "Forbidden: the project does not exist or is not shared with you, or your share of the project does not include this step or language. Also returned when your organization has no credits left (`No remaining minutes available`).",
+            "description": "Forbidden: the project does not exist or is not shared with you, or your share of the project does not include this step or language. Also returned when your organization has no credits left (`No remaining minutes available`). Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -13727,6 +14624,15 @@
                     "value": {
                       "statusCode": 403,
                       "message": "You are not authorized to modify this item",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  },
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -14537,6 +15443,27 @@
                     "value": {
                       "statusCode": 401,
                       "message": "Authorization failed",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -15815,7 +16742,7 @@
             }
           },
           "403": {
-            "description": "Forbidden: the project does not exist or is not shared with you, or your share of the project does not include this step or language.",
+            "description": "Forbidden: the project does not exist or is not shared with you, or your share of the project does not include this step or language. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -15827,6 +16754,15 @@
                     "value": {
                       "statusCode": 403,
                       "message": "You are not authorized to modify this item",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  },
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -15969,7 +16905,7 @@
             }
           },
           "403": {
-            "description": "Forbidden: the project does not exist or is not shared with you, or your share of the project does not include this step or language. Also returned when your organization has no credits left (`No remaining minutes available`).",
+            "description": "Forbidden: the project does not exist or is not shared with you, or your share of the project does not include this step or language. Also returned when your organization has no credits left (`No remaining minutes available`). Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -15981,6 +16917,15 @@
                     "value": {
                       "statusCode": 403,
                       "message": "You are not authorized to modify this item",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  },
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -16474,6 +17419,27 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error.",
             "content": {
@@ -16682,6 +17648,27 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error.",
             "content": {
@@ -16797,6 +17784,27 @@
                     "value": {
                       "statusCode": 401,
                       "message": "Authorization failed",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -16928,6 +17936,27 @@
                     "value": {
                       "statusCode": 401,
                       "message": "Authorization failed",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -17080,7 +18109,7 @@
             }
           },
           "403": {
-            "description": "Your organization has no credits left (`No remaining minutes available`).",
+            "description": "Your organization has no credits left (`No remaining minutes available`). Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -17094,6 +18123,15 @@
                       "statusCode": 403,
                       "message": "No remaining minutes available",
                       "timestamp": "2025-01-01T00:00:00.000Z"
+                    }
+                  },
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
                 }
@@ -17291,6 +18329,27 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error.",
             "content": {
@@ -17419,6 +18478,27 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error.",
             "content": {
@@ -17512,6 +18592,27 @@
                     "value": {
                       "statusCode": 401,
                       "message": "Authorization failed",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -17651,6 +18752,27 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error.",
             "content": {
@@ -17726,6 +18848,27 @@
                       "success": false,
                       "statusCode": 401,
                       "message": "Authorization failed",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -17867,6 +19010,27 @@
                       "success": false,
                       "statusCode": 401,
                       "message": "Authorization failed",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -18705,7 +19869,7 @@
             }
           },
           "403": {
-            "description": "Forbidden: the project does not exist or is not shared with you, or your share of the project does not include this step or language.",
+            "description": "Forbidden: the project does not exist or is not shared with you, or your share of the project does not include this step or language. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -18718,6 +19882,15 @@
                       "success": false,
                       "statusCode": 403,
                       "message": "You are not authorized to access this project",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  },
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -18887,6 +20060,27 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "413": {
             "description": "The file is larger than 10 MB.",
             "content": {
@@ -19049,6 +20243,27 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "409": {
             "description": "Conflict: a pronunciation with this name already exists in your organization.",
             "content": {
@@ -19169,6 +20384,27 @@
                       "success": false,
                       "statusCode": 401,
                       "message": "Authorization failed",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -19323,6 +20559,27 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not found, or not visible to you, or you may not manage it.",
             "content": {
@@ -19453,6 +20710,27 @@
                       "success": false,
                       "statusCode": 401,
                       "message": "Authorization failed",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -19628,6 +20906,27 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not found, or not visible to you, or you may not manage it.",
             "content": {
@@ -19758,6 +21057,27 @@
                       "success": false,
                       "statusCode": 401,
                       "message": "Authorization failed",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -19902,6 +21222,27 @@
                       "success": false,
                       "statusCode": 401,
                       "message": "Authorization failed",
+                      "timestamp": "2026-01-01T00:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. Also returned when your Studio role is Reviewer: reviewers can work on projects shared with them, but cannot create, regenerate, re-dub, share, manage speakers or voices, or use the asset libraries, preferences and the TTS tool (`Your role does not allow this action`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "eReviewer": {
+                    "summary": "Forbidden: your Studio role is Reviewer.",
+                    "value": {
+                      "success": false,
+                      "statusCode": 403,
+                      "message": "Your role does not allow this action",
                       "timestamp": "2026-01-01T00:00:00.000Z"
                     }
                   }
@@ -20879,7 +22220,7 @@
             "items": {
               "$ref": "#/components/schemas/SegmentComment"
             },
-            "description": "Reviewer comments of the segment (at most 200). **Omit the field to keep the comments stored in Studio** for this segment. Send an array to replace them: a comment that is not in the array is deleted, and an empty array deletes all of them. To add a comment, send the current ones plus the new one; to resolve one, send it with `resolved: true`. Comments belong to subtitle tracks (source and translation), not to dubbing tracks."
+            "description": "Reviewer comments of the segment (at most 200). **Omit the field to keep the comments stored in Studio** for this segment. Send an array to replace them: a comment that is not in the array is deleted, and an empty array deletes all of them. To add a comment, send the current ones plus the new one; to resolve one, send it with `resolved: true`. Every track (source, translation and dubbing) keeps its own comments: they are not copied from the transcription to a translation, or from a translation to its dubbing. Syncing a dubbing track from its translation keeps the comments of the dubbing segments it matches; translating or dubbing a language again starts that track without comments."
           }
         }
       },
