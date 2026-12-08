@@ -35,7 +35,7 @@
       "additionalProperties": {
         "type": "string"
       },
-      "description": "Style guide ids by language code. Get them from the Style Guides API; Studio has no endpoint that lists them."
+      "description": "Legacy: style guide ids by language code, from the Style Guides API. For `aita`, a content group (`contentGroupId` in the project settings, `PATCH /v1/projects/{projectId}`) replaces style guides; when one is set, AI translation uses it and ignores the style guides."
     },
     "termBases": {
       "type": "object",
