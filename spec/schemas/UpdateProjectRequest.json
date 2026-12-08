@@ -47,6 +47,12 @@
       "type": "string",
       "description": "Phrase TMS translation memory uid, for the translation models `plai` and `aita`. Get it from the Phrase TMS API (translation memories); Studio has no endpoint that lists it. An empty string is refused with `400`. Changing to a GPT model removes it; setting it while the model is a GPT model is refused with `400`."
     },
+    "contentGroupId": {
+      "type": "string",
+      "nullable": true,
+      "maxLength": 256,
+      "description": "Content group (Phrase Control Hub) of the project, for the translation model `aita` only: it uses the group's rules for each target language instead of style guides. It must belong to the organization of the project owner, otherwise `400`. Send an empty string or `null` to remove it. Changing to another model removes it; setting it while the model is another one is refused with `400`."
+    },
     "isPublic": {
       "type": "boolean",
       "description": "When true, every member of the organization can open the project (read access to all its steps and languages). When false, that organization-wide share is revoked; shares with individual members are not changed."

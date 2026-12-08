@@ -74,6 +74,11 @@
               "type": "string",
               "description": "Phrase TMS translation memory uid. Get it from the Phrase TMS API (translation memories); Studio has no endpoint that lists it."
             },
+            "contentGroupId": {
+              "type": "string",
+              "nullable": true,
+              "description": "Content group (Phrase Control Hub) whose rules `aita` uses for each target language. Not set when the project still uses style guides or another model."
+            },
             "ttsProvider": {
               "type": "string",
               "description": "Text-to-speech engine for dubbing, an id from `GET /v1/tts/engines`."
@@ -101,7 +106,7 @@
         },
         "styleGuides": {
           "type": "array",
-          "description": "Style guide ids by language code. Get them from the Style Guides API; Studio has no endpoint that lists them.",
+          "description": "Legacy: style guide ids by language code, from the Style Guides API. For `aita`, a content group (`contentGroupId` in the project settings, `PATCH /v1/projects/{projectId}`) replaces style guides; when one is set, AI translation uses it and ignores the style guides.",
           "items": {
             "type": "object",
             "description": "A style guide and its language.",

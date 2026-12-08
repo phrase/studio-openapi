@@ -36,6 +36,11 @@
       "description": "Phrase TMS translation memory uid. Only `plai` and `aita` use one; an empty string means none is set.",
       "minLength": 0
     },
+    "contentGroupId": {
+      "type": "string",
+      "nullable": true,
+      "description": "Default content group (Phrase Control Hub) that new projects start with, for the translation model `aita` only: it uses the group's rules for each target language instead of style guides. `null` when none is set."
+    },
     "ttsProvider": {
       "type": "string",
       "enum": [

@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Studio API",
-    "description": "Studio turns audio and video into transcriptions, translations, subtitles and dubbing. Use this API to create projects, order translation and dubbing, follow the progress, and download the results.\n\n## Authentication\nSend your Phrase Platform API token with every request, as `X-API-Key: <token>` or as `Authorization: Bearer <token>`. A missing, invalid or expired token is answered with `401`. `403` means the token is valid but the action is not allowed: the item is someone else's, a share does not include the step or language, or your organization is blocked.\n\n## Typical flow\n1. Create a project with `POST /v1/projects`: upload files, or give direct links to media files. It answers with the project `id`. To add a recording to a project that exists, call `POST /v1/projects/{projectId}/recordings/upload-url`, upload the file to the url it returns, then call `POST /v1/projects/{projectId}/recordings`.\n2. Poll `GET /v1/projects/{projectId}/recordings/{recordingId}/status` until the transcription is `done`. Every long step answers `202` and runs in the background: you poll the status, you do not wait on the call.\n3. Optional: `POST /v1/projects/{projectId}/recordings/{recordingId}/estimates` tells what a translation costs before you start it.\n4. Order translation with `POST …/translate`, and wait until the status shows the language as `done`.\n5. Order dubbing with `POST …/dubbing`. A language must be translated before it can be dubbed, otherwise the call answers `400`.\n6. Read and download: `GET …/subtitles` for the text, the result endpoints for summary and insights, `POST …/exports` for a file, then `GET …/exports/{exportId}` until it is `done`.\n\n## Credits\nCredits are minutes. Transcription and every new translation language use `ceil(duration / 60)` minutes of the recording. Dubbing, retranscription and retranslation use none. The estimate endpoint tells the price in advance. When an organization has no credits left, starting work is refused with `403` (`No remaining minutes available`): creating a project, adding a recording, transcribe, translate, dubbing, sync-dubbing and speech. Reading results, estimates and editing the text of subtitles still work. The same goes for a re-dub (`PUT .../subtitles` with `segmentsToRedub`), re-syncing a dubbing and generating speech with `POST /v1/tts/speech`: they make new speech, so a blocked organization is refused for them too.\n\n## Errors\nErrors are JSON: `{ \"statusCode\": 400, \"message\": \"...\", \"timestamp\": \"...\" }`. The `message` says what to change.\n- `400` the request is invalid.\n- `401` the token is missing, invalid or expired.\n- `403` the token is valid but the action is not allowed: your Studio role is Reviewer and the action creates, regenerates, re-dubs, shares, manages speakers or voices, or uses the asset libraries, preferences or the TTS tool, your share of a project does not include the step or language, the project does not exist or is not shared with you (project routes do not tell the two apart), or your organization has no credits left for an action that needs them.\n- `404` the item does not exist, or you may not manage it: a recording that is not in the project, or a glossary, template, insight, pronunciation set, subtitle profile, font or voice of your organization that does not exist. Settings of another organization answer `404` too.\n- `409` the request conflicts with what exists: a name that is taken, a recording that was added already, a speaker that is still in use, or a template that a trigger still uses. The message says which.\n- `429` too many requests; wait and try again.\n- `5xx` a failure on our side or at a provider; try again later.\n\n## Where the ids come from\nIds that Studio accepts but does not list belong to other Phrase products. `tmsProjectTemplateUid`, `termBases`, `mtProfileId` and `translationMemoryId` are Phrase TMS uids: get them from the Phrase TMS API (project templates, term bases, translation memories, machine translation profiles). `styleGuides` ids come from the Style Guides API. Both are described at https://developers.phrase.com/en/api/overview. Every other id (projects, recordings, glossaries, insights, pronunciations, templates, subtitle profiles, voices) comes from the list endpoints of this API.",
+    "description": "Studio turns audio and video into transcriptions, translations, subtitles and dubbing. Use this API to create projects, order translation and dubbing, follow the progress, and download the results.\n\n## Authentication\nSend your Phrase Platform API token with every request, as `X-API-Key: <token>` or as `Authorization: Bearer <token>`. A missing, invalid or expired token is answered with `401`. `403` means the token is valid but the action is not allowed: the item is someone else's, a share does not include the step or language, or your organization is blocked.\n\n## Typical flow\n1. Create a project with `POST /v1/projects`: upload files, or give direct links to media files. It answers with the project `id`. To add a recording to a project that exists, call `POST /v1/projects/{projectId}/recordings/upload-url`, upload the file to the url it returns, then call `POST /v1/projects/{projectId}/recordings`.\n2. Poll `GET /v1/projects/{projectId}/recordings/{recordingId}/status` until the transcription is `done`. Every long step answers `202` and runs in the background: you poll the status, you do not wait on the call.\n3. Optional: `POST /v1/projects/{projectId}/recordings/{recordingId}/estimates` tells what a translation costs before you start it.\n4. Order translation with `POST …/translate`, and wait until the status shows the language as `done`.\n5. Order dubbing with `POST …/dubbing`. A language must be translated before it can be dubbed, otherwise the call answers `400`.\n6. Read and download: `GET …/subtitles` for the text, the result endpoints for summary and insights, `POST …/exports` for a file, then `GET …/exports/{exportId}` until it is `done`.\n\n## Credits\nCredits are minutes. Transcription and every new translation language use `ceil(duration / 60)` minutes of the recording. Dubbing, retranscription and retranslation use none. The estimate endpoint tells the price in advance. When an organization has no credits left, starting work is refused with `403` (`No remaining minutes available`): creating a project, adding a recording, transcribe, translate, dubbing, sync-dubbing and speech. Reading results, estimates and editing the text of subtitles still work. The same goes for a re-dub (`PUT .../subtitles` with `segmentsToRedub`), re-syncing a dubbing and generating speech with `POST /v1/tts/speech`: they make new speech, so a blocked organization is refused for them too.\n\n## Errors\nErrors are JSON: `{ \"statusCode\": 400, \"message\": \"...\", \"timestamp\": \"...\" }`. The `message` says what to change.\n- `400` the request is invalid.\n- `401` the token is missing, invalid or expired.\n- `403` the token is valid but the action is not allowed: your Studio role is Reviewer and the action creates, regenerates, re-dubs, shares, manages speakers or voices, or uses the asset libraries, preferences or the TTS tool, your share of a project does not include the step or language, the project does not exist or is not shared with you (project routes do not tell the two apart), or your organization has no credits left for an action that needs them.\n- `404` the item does not exist, or you may not manage it: a recording that is not in the project, or a glossary, template, insight, pronunciation set, subtitle profile, font or voice of your organization that does not exist. Settings of another organization answer `404` too.\n- `409` the request conflicts with what exists: a name that is taken, a recording that was added already, a speaker that is still in use, or a template that a trigger still uses. The message says which.\n- `429` too many requests; wait and try again.\n- `5xx` a failure on our side or at a provider; try again later.\n\n## Where the ids come from\nIds that Studio accepts but does not list belong to other Phrase products. `tmsProjectTemplateUid`, `termBases`, `mtProfileId` and `translationMemoryId` are Phrase TMS uids: get them from the Phrase TMS API (project templates, term bases, translation memories, machine translation profiles). The legacy `styleGuides` ids come from the Style Guides API. Both are described at https://developers.phrase.com/en/api/overview. `contentGroupId` is the id of a content group in Phrase Control Hub, shown on its Content Groups page. Every other id (projects, recordings, glossaries, insights, pronunciations, templates, subtitle profiles, voices) comes from the list endpoints of this API.",
     "version": "1.0.0"
   },
   "servers": [
@@ -22087,6 +22087,12 @@
             "type": "string",
             "description": "Phrase TMS translation memory uid, for the translation models `plai` and `aita`. Get it from the Phrase TMS API (translation memories); Studio has no endpoint that lists it. An empty string is refused with `400`. Changing to a GPT model removes it; setting it while the model is a GPT model is refused with `400`."
           },
+          "contentGroupId": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 256,
+            "description": "Content group (Phrase Control Hub) of the project, for the translation model `aita` only: it uses the group's rules for each target language instead of style guides. It must belong to the organization of the project owner, otherwise `400`. Send an empty string or `null` to remove it. Changing to another model removes it; setting it while the model is another one is refused with `400`."
+          },
           "isPublic": {
             "type": "boolean",
             "description": "When true, every member of the organization can open the project (read access to all its steps and languages). When false, that organization-wide share is revoked; shares with individual members are not changed."
@@ -22348,7 +22354,7 @@
             "additionalProperties": {
               "type": "string"
             },
-            "description": "Style guide ids by language code. Get them from the Style Guides API; Studio has no endpoint that lists them."
+            "description": "Legacy: style guide ids by language code, from the Style Guides API. For `aita`, a content group (`contentGroupId` in the project settings, `PATCH /v1/projects/{projectId}`) replaces style guides; when one is set, AI translation uses it and ignores the style guides."
           },
           "termBases": {
             "type": "object",
@@ -23310,6 +23316,11 @@
                     "type": "string",
                     "description": "Phrase TMS translation memory uid. Get it from the Phrase TMS API (translation memories); Studio has no endpoint that lists it."
                   },
+                  "contentGroupId": {
+                    "type": "string",
+                    "nullable": true,
+                    "description": "Content group (Phrase Control Hub) whose rules `aita` uses for each target language. Not set when the project still uses style guides or another model."
+                  },
                   "ttsProvider": {
                     "type": "string",
                     "description": "Text-to-speech engine for dubbing, an id from `GET /v1/tts/engines`."
@@ -23337,7 +23348,7 @@
               },
               "styleGuides": {
                 "type": "array",
-                "description": "Style guide ids by language code. Get them from the Style Guides API; Studio has no endpoint that lists them.",
+                "description": "Legacy: style guide ids by language code, from the Style Guides API. For `aita`, a content group (`contentGroupId` in the project settings, `PATCH /v1/projects/{projectId}`) replaces style guides; when one is set, AI translation uses it and ignores the style guides.",
                 "items": {
                   "type": "object",
                   "description": "A style guide and its language.",
@@ -24579,7 +24590,7 @@
               },
               "styleGuides": {
                 "type": "object",
-                "description": "Style guide ids by language code. Get them from the Style Guides API; Studio has no endpoint that lists them.",
+                "description": "Legacy: style guide ids by language code, from the Style Guides API. For `aita`, a content group (`contentGroupId` in the project settings, `PATCH /v1/projects/{projectId}`) replaces style guides; when one is set, AI translation uses it and ignores the style guides.",
                 "additionalProperties": {
                   "type": "string"
                 }
@@ -26288,6 +26299,11 @@
             "description": "Phrase TMS translation memory uid. Only `plai` and `aita` use one; an empty string means none is set.",
             "minLength": 0
           },
+          "contentGroupId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Default content group (Phrase Control Hub) that new projects start with, for the translation model `aita` only: it uses the group's rules for each target language instead of style guides. `null` when none is set."
+          },
           "ttsProvider": {
             "type": "string",
             "enum": [
@@ -26341,6 +26357,12 @@
           "translationMemoryId": {
             "type": "string",
             "description": "Phrase TMS translation memory uid, for the translation models `plai` and `aita`. Get it from the Phrase TMS API (translation memories); Studio has no endpoint that lists it. Send an empty string to remove it. Changing to a GPT model removes it; setting it while the model is a GPT model is refused with `400`."
+          },
+          "contentGroupId": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 256,
+            "description": "Default content group (Phrase Control Hub) for new projects, for the translation model `aita` only. It must belong to your organization, otherwise `400`. Send an empty string or `null` to remove it. Changing to another model removes it; setting it while the model is another one is refused with `400`. Projects that exist keep their own group."
           },
           "ttsProvider": {
             "type": "string",
